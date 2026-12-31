@@ -1,0 +1,31 @@
+{
+  "name": "smart_home",
+  "description": "Home Assistant integration",
+  "tools": [
+    {
+      "name": "ha_call_service",
+      "description": "Call a Home Assistant service",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "domain": { "type": "string", "description": "HA service domain (e.g. light, climate)" },
+          "service": { "type": "string", "description": "HA service name (e.g. turn_on, set_temperature)" },
+          "entity_id": { "type": "string", "description": "Target entity ID (e.g. light.living_room)" },
+          "data": { "type": "object", "description": "Optional service data" }
+        },
+        "required": ["domain", "service"]
+      }
+    },
+    {
+      "name": "ha_get_state",
+      "description": "Get entity state from Home Assistant",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "entity_id": { "type": "string", "description": "Entity ID to query" }
+        },
+        "required": ["entity_id"]
+      }
+    }
+  ]
+}

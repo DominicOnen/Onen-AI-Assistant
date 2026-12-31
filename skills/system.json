@@ -1,0 +1,118 @@
+{
+  "name": "system",
+  "description": "System control: volume, brightness, apps, clipboard, power",
+  "tools": [
+    {
+      "name": "get_volume",
+      "description": "Get system volume",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "set_volume",
+      "description": "Set system volume (0.0-1.0)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "volume": { "type": "number", "minimum": 0, "maximum": 1, "description": "Volume level from 0.0 to 1.0" }
+        },
+        "required": ["volume"]
+      }
+    },
+    {
+      "name": "get_brightness",
+      "description": "Get screen brightness",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "set_brightness",
+      "description": "Set screen brightness",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "brightness": { "type": "integer", "minimum": 0, "maximum": 100, "description": "Brightness level from 0 to 100" }
+        },
+        "required": ["brightness"]
+      }
+    },
+    {
+      "name": "launch_app",
+      "description": "Launch an application",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string", "description": "Path or name of the application" },
+          "args": { "type": "array", "items": { "type": "string" }, "description": "Launch arguments" }
+        },
+        "required": ["path"]
+      }
+    },
+    {
+      "name": "get_clipboard",
+      "description": "Get clipboard content",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "set_clipboard",
+      "description": "Set clipboard content",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string", "description": "Text to copy to clipboard" }
+        },
+        "required": ["text"]
+      }
+    },
+    {
+      "name": "run_command",
+      "description": "Run a shell command",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "command": { "type": "string", "description": "Command to run" },
+          "args": { "type": "array", "items": { "type": "string" }, "description": "Command arguments" },
+          "cwd": { "type": "string", "description": "Working directory" }
+        },
+        "required": ["command"]
+      }
+    },
+    {
+      "name": "get_processes",
+      "description": "List running processes",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "kill_process",
+      "description": "Kill a process by PID",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "pid": { "type": "integer", "description": "Process ID to kill" }
+        },
+        "required": ["pid"]
+      }
+    },
+    {
+      "name": "close_app",
+      "description": "Close an application by process name",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "process_name": { "type": "string", "description": "Process name to close" }
+        },
+        "required": ["process_name"]
+      }
+    }
+  ]
+}

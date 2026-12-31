@@ -1,0 +1,212 @@
+syntax = "proto3";
+
+package onen;
+
+// Empty message used as a placeholder for requests/responses with no payload
+message Empty {}
+
+// Audio service - capture and config
+service AudioService {
+  rpc StreamAudio(stream AudioChunk) returns (stream AudioChunk);
+  rpc GetConfig(GetConfigRequest) returns (AudioConfig);
+  rpc SetConfig(AudioConfig) returns (AudioConfig);
+}
+
+message GetConfigRequest {}
+
+message AudioChunk {
+  bytes data = 1;
+  uint32 sample_rate = 2;
+  uint32 channels = 3;
+  int64 timestamp_ms = 4;
+  bool is_final = 5;
+}
+
+message AudioConfig {
+  uint32 input_sample_rate = 1;
+  uint32 output_sample_rate = 2;
+  uint32 input_channels = 3;
+  uint32 output_channels = 4;
+  string input_device = 5;
+  string output_device = 6;
+}
+
+// Speech-to-text service
+service STTService {
+  rpc Transcribe(stream STTRequest) returns (stream STTResponse);
+  rpc TranscribeOnce(STTRequest) returns (STTResponse);
+}
+
+message STTRequest {
+  AudioChunk audio = 1;
+  bool stream = 2;
+}
+
+message STTResponse {
+  string text = 1;
+  float confidence = 2;
+  bool is_final = 3;
+  uint32 latency_ms = 4;
+}
+
+// Text-to-speech service
+service TTSService {
+  rpc Synthesize(TTSRequest) returns (stream TTSResponse);
+  rpc SynthesizeOnce(TTSRequest) returns (TTSResponse);
+}
+
+message TTSRequest {
+  string text = 1;
+  string voice_id = 2;
+  float speed = 3;
+  bool stream = 4;
+}
+
+message TTSResponse {
+  bytes audio = 1;
+  uint32 sample_rate = 2;
+  bool is_final = 3;
+  uint32 latency_ms = 4;
+}
+
+// LLM chat service
+service LLMService {
+  rpc Chat(stream ChatRequest) returns (stream LLMResponse);
+  rpc ChatOnce(ChatRequest) returns (LLMResponse);
+}
+
+message ChatMessage {
+  string role = 1;
+  string content = 2;
+}
+
+message ChatRequest {
+  string user_message = 1;
+  repeated ChatMessage history = 2;
+  repeated ToolSchema available_tools = 3;
+  string system_prompt = 4;
+  float temperature = 5;
+  int32 max_tokens = 6;
+  bool stream = 7;
+}
+
+message ToolCall {
+  string name = 1;
+  string arguments = 2;
+}
+
+message LLMResponse {
+  string content = 1;
+  repeated ToolCall tool_calls = 2;
+  bool done = 3;
+  uint32 latency_ms = 4;
+}
+
+// Skill execution service
+service SkillService {
+  rpc Execute(SkillExecuteRequest) returns (SkillResponse);
+  rpc ListSkills(SkillListRequest) returns (stream SkillSchema);
+}
+
+message SkillExecuteRequest {
+  string skill = 1;
+  string tool = 2;
+  map<string, string> arguments = 3;
+  map<string, string> context = 4;
+}
+
+message SkillListRequest {}
+
+message SkillResponse {
+  string result = 1;
+  bool error = 2;
+  string error_message = 3;
+  uint32 latency_ms = 4;
+}
+
+message SkillSchema {
+  string name = 1;
+  string description = 2;
+  repeated ToolSchema tools = 3;
+}
+
+message ToolSchema {
+  string name = 1;
+  string description = 2;
+  string parameters = 3;
+}
+
+// Learning / pattern extraction service
+service LearningService {
+  rpc RecordEvent(LearningEvent) returns (Empty);
+  rpc GetProfile(LearningProfileRequest) returns (LearningProfile);
+  rpc GetSuggestion(LearningSuggestionRequest) returns (SuggestionResponse);
+}
+
+message LearningEvent {
+  string source = 1;
+  string event_type = 2;
+  string payload = 3;
+  int64 timestamp_ms = 4;
+  string project_hash = 5;
+}
+
+message LearningProfileRequest {
+  string profile_type = 1;
+  string key = 2;
+}
+
+message LearningProfile {
+  string profile_type = 1;
+  string key = 2;
+  string value = 3;
+  float confidence = 4;
+  int64 updated_at = 5;
+}
+
+message LearningSuggestionRequest {
+  string context = 1;
+  string trigger = 2;
+}
+
+message SuggestionResponse {
+  string suggestion = 1;
+  string type = 2;
+  float confidence = 3;
+  string reasoning = 4;
+  string metadata = 5;
+}
+
+// System control service
+service SystemService {
+  rpc Execute(SystemExecuteRequest) returns (SystemResponse);
+}
+
+message SystemExecuteRequest {
+  string command = 1;
+  map<string, string> arguments = 2;
+}
+
+message SystemResponse {
+  string result = 1;
+  bool error = 2;
+  string error_message = 3;
+}
+
+// Health checking
+service HealthService {
+  rpc Check(HealthCheckRequest) returns (HealthResponse);
+}
+
+message HealthCheckRequest {}
+
+message HealthResponse {
+  enum Status {
+    UNKNOWN = 0;
+    SERVING = 1;
+    NOT_SERVING = 2;
+  }
+  Status status = 1;
+  map<string, string> details = 2;
+  uint64 uptime_ms = 3;
+}

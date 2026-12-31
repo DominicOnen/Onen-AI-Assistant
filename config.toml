@@ -1,0 +1,67 @@
+# Onen Configuration
+# Copy this to ~/.onen/config.toml and customize
+
+[audio]
+input_device = "default"
+output_device = "default"
+sample_rate = 16000
+wake_word_sensitivity = 0.7
+
+[stt]
+provider = "faster-whisper"
+model = "base"
+deepgram_api_key = ""
+
+[llm]
+cloud_provider = "openai"
+cloud_model = "gpt-4o-mini"
+local_provider = "ollama"
+local_model = "deepseek-coder:6b"
+router_threshold = 0.7
+openai_api_key = ""
+
+[tts]
+provider = "elevenlabs"
+voice_id = "21m00Tcm4TlvDq8ikWAM"
+elevenlabs_api_key = ""
+piper_voice = "en_US-lessac-medium"
+
+[smart_home]
+ha_url = "http://homeassistant.local:8123"
+ha_token = ""
+
+[workspaces]
+roots = [
+  "C:\\Users\\Dominic Onen\\Code",
+  "C:\\Users\\Dominic Onen\\Projects",
+]
+auto_detect = true
+
+[learning]
+enabled = true
+storage_path = "~/.onen/learning.db"
+
+[learning.sources]
+lsp = true
+shell = true
+git = true
+filesystem = false
+
+[learning.shells]
+powershell = true
+pwsh = true
+bash = true
+zsh = true
+
+[learning.bootstrap]
+git_history_limit = 1000
+scan_workspaces = true
+import_shell_history = true
+
+[learning.suggestions]
+proactive = true
+min_confidence = 0.7
+show_reasoning = true
+
+[skills]
+enabled = ["coding", "system", "smart_home", "web"]

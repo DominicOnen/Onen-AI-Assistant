@@ -1,0 +1,267 @@
+syntax = "proto3";
+
+package onen;
+
+message Empty {}
+
+// ==================== AUDIO ====================
+
+message AudioChunk {
+  bytes data = 1;
+  int32 sample_rate = 2;
+  int32 channels = 3;
+  int64 timestamp_ms = 4;
+  bool is_final = 5;
+}
+
+message AudioConfig {
+  int32 input_sample_rate = 1;
+  int32 output_sample_rate = 2;
+  int32 input_channels = 3;
+  int32 output_channels = 4;
+  string input_device = 5;
+  string output_device = 6;
+}
+
+// ==================== STT ====================
+
+message STTRequest {
+  AudioChunk audio = 1;
+  string language = 2;
+  bool stream = 3;
+}
+
+message STTResponse {
+  string text = 1;
+  float confidence = 2;
+  bool is_final = 3;
+  int64 latency_ms = 4;
+  repeated WordTiming words = 5;
+}
+
+message WordTiming {
+  string word = 1;
+  float start_ms = 2;
+  float end_ms = 3;
+  float confidence = 4;
+}
+
+// ==================== TTS ====================
+
+message TTSRequest {
+  string text = 1;
+  string voice_id = 2;
+  float speed = 3;
+  string language = 4;
+  bool stream = 5;
+}
+
+message TTSResponse {
+  bytes audio = 1;
+  int32 sample_rate = 2;
+  bool is_final = 3;
+  int64 latency_ms = 4;
+}
+
+// ==================== LLM / AGENT ====================
+
+message ToolCall {
+  string id = 1;
+  string name = 2;
+  string arguments = 3;  // JSON
+}
+
+message ToolResult {
+  string id = 1;
+  string result = 2;  // JSON
+  bool error = 3;
+}
+
+message LLMRequest {
+  string user_message = 1;
+  repeated ChatMessage history = 2;
+  repeated ToolSchema available_tools = 3;
+  string system_prompt = 4;
+  float temperature = 5;
+  int32 max_tokens = 6;
+  bool stream = 7;
+}
+
+message ChatMessage {
+  enum Role {
+    SYSTEM = 0;
+    USER = 1;
+    ASSISTANT = 2;
+    TOOL = 3;
+  }
+  Role role = 1;
+  string content = 2;
+  string tool_call_id = 3;
+}
+
+message ToolSchema {
+  string name = 1;
+  string description = 2;
+  string parameters = 3;  // JSON Schema
+}
+
+message LLMResponse {
+  string content = 1;
+  repeated ToolCall tool_calls = 2;
+  bool done = 3;
+  int64 latency_ms = 4;
+  Usage usage = 5;
+}
+
+message Usage {
+  int32 prompt_tokens = 1;
+  int32 completion_tokens = 2;
+  int32 total_tokens = 3;
+}
+
+// ==================== SKILLS ====================
+
+message SkillRequest {
+  string skill = 1;
+  string tool = 2;
+  string arguments = 3;  // JSON
+  map<string, string> context = 4;
+}
+
+message SkillResponse {
+  string result = 1;  // JSON
+  bool error = 2;
+  string error_message = 3;
+  int64 latency_ms = 4;
+}
+
+message SkillSchema {
+  string name = 1;
+  string description = 2;
+  repeated ToolSchema tools = 3;
+}
+
+// ==================== LEARNING ====================
+
+message LearningEvent {
+  enum Source {
+    LSP = 0;
+    SHELL = 1;
+    GIT = 2;
+    FILESYSTEM = 3;
+  }
+  Source source = 1;
+  string event_type = 2;
+  string payload = 3;  // JSON
+  int64 timestamp_ms = 4;
+  string project_hash = 5;
+}
+
+message LearningProfile {
+  string profile_type = 1;  // "style", "workflow", "project"
+  string key = 2;
+  string value = 3;  // JSON
+  float confidence = 4;
+  int64 updated_at = 5;
+}
+
+message SuggestionRequest {
+  string context = 1;  // JSON
+  string trigger = 2;
+}
+
+message SuggestionResponse {
+  string suggestion = 1;
+  string type = 2;  // "code", "command", "workflow", "refactor"
+  float confidence = 3;
+  string reasoning = 4;
+  map<string, string> metadata = 5;
+}
+
+// ==================== SYSTEM ====================
+
+message SystemRequest {
+  enum Action {
+    GET_VOLUME = 0;
+    SET_VOLUME = 1;
+    GET_BRIGHTNESS = 2;
+    SET_BRIGHTNESS = 3;
+    LAUNCH_APP = 4;
+    CLOSE_APP = 5;
+    LIST_AUDIO_DEVICES = 6;
+    SET_AUDIO_DEVICE = 7;
+    GET_CLIPBOARD = 8;
+    SET_CLIPBOARD = 9;
+    RUN_COMMAND = 10;
+    GET_PROCESSES = 11;
+    KILL_PROCESS = 12;
+    SLEEP = 13;
+    SHUTDOWN = 14;
+    RESTART = 15;
+  }
+  Action action = 1;
+  string payload = 2;  // JSON
+}
+
+message SystemResponse {
+  string result = 1;  // JSON
+  bool error = 2;
+  string error_message = 3;
+}
+
+// ==================== HEALTH ====================
+
+message HealthRequest {}
+
+message HealthResponse {
+  enum Status {
+    HEALTHY = 0;
+    DEGRADED = 1;
+    UNHEALTHY = 2;
+  }
+  Status status = 1;
+  map<string, string> details = 2;
+  int64 uptime_ms = 3;
+}
+
+// ==================== SERVICES ====================
+
+service AudioService {
+  rpc StreamAudio (stream AudioChunk) returns (stream AudioChunk);
+  rpc GetConfig (AudioConfig) returns (AudioConfig);
+  rpc SetConfig (AudioConfig) returns (AudioConfig);
+}
+
+service STTService {
+  rpc Transcribe (stream STTRequest) returns (stream STTResponse);
+  rpc TranscribeOnce (STTRequest) returns (STTResponse);
+}
+
+service TTSService {
+  rpc Synthesize (TTSRequest) returns (stream TTSResponse);
+  rpc SynthesizeOnce (TTSRequest) returns (TTSResponse);
+}
+
+service LLMService {
+  rpc Chat (stream LLMRequest) returns (stream LLMResponse);
+  rpc ChatOnce (LLMRequest) returns (LLMResponse);
+}
+
+service SkillService {
+  rpc Execute (SkillRequest) returns (SkillResponse);
+  rpc ListSkills (Empty) returns (stream SkillSchema);
+}
+
+service LearningService {
+  rpc RecordEvent (LearningEvent) returns (Empty);
+  rpc GetProfile (LearningProfile) returns (LearningProfile);
+  rpc GetSuggestion (SuggestionRequest) returns (SuggestionResponse);
+}
+
+service SystemService {
+  rpc Execute (SystemRequest) returns (SystemResponse);
+}
+
+service HealthService {
+  rpc Check (HealthRequest) returns (HealthResponse);
+}

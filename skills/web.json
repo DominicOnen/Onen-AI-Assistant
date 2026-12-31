@@ -1,0 +1,32 @@
+{
+  "name": "web",
+  "description": "Web operations: fetch pages, search, scrape",
+  "tools": [
+    {
+      "name": "fetch_url",
+      "description": "Fetch content from a URL",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "url": { "type": "string", "description": "URL to fetch" },
+          "method": { "type": "string", "description": "HTTP method (GET, POST)", "default": "GET" },
+          "headers": { "type": "object", "description": "Optional HTTP headers" },
+          "body": { "type": "string", "description": "Optional request body" }
+        },
+        "required": ["url"]
+      }
+    },
+    {
+      "name": "search_web",
+      "description": "Search the web",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "description": "Search query" },
+          "num_results": { "type": "integer", "description": "Number of results", "default": 5 }
+        },
+        "required": ["query"]
+      }
+    }
+  ]
+}
